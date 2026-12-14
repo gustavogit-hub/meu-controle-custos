@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Meu Controle | Custos pessoais</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Meu Controle, início">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>meu<span class="brand-light">controle</span></span>
+      </a>
+      <p class="sidebar-label">MENU</p>
+      <nav class="navigation" aria-label="Navegação principal">
+        <a class="nav-link active" href="#visao-geral"><span aria-hidden="true">▦</span> Visão geral</a>
+        <a class="nav-link" href="#contas"><span aria-hidden="true">▤</span> Contas do mês</a>
+        <a class="nav-link" href="#compras"><span aria-hidden="true">＋</span> Compras do mês</a>
+        <a class="nav-link" href="#comparativo"><span aria-hidden="true">▥</span> Comparativo</a>
+      </nav>
+      <div class="sidebar-note">
+        <span class="note-icon" aria-hidden="true">✦</span>
+        <strong>Suas finanças, mais claras.</strong>
+        <p>Registre seus gastos e acompanhe sua evolução mês a mês.</p>
+      </div>
+      <div class="sidebar-footer"><span class="status-dot" id="cloudStatusDot"></span><span id="cloudStatus">Dados salvos neste dispositivo</span></div>
+    </aside>
+
+    <main class="main-content" id="visao-geral">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">SEU ESPAÇO FINANCEIRO</p>
+          <h1>Visão geral</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="button button-secondary account-button" id="accountButton" type="button">Conectar à nuvem</button>
+          <label class="month-picker">
+            <span class="sr-only">Mês de acompanhamento</span>
+            <span aria-hidden="true">▦</span>
+            <input id="monthPicker" type="month">
+          </label>
+        </div>
+      </header>
+
+      <section class="welcome-row">
+        <div>
+          <h2>Olá! 👋</h2>
+          <p>Acompanhe suas contas e compras sem complicação.</p>
+        </div>
+        <button class="button button-primary" id="addExpenseTop" type="button"><span aria-hidden="true">＋</span> Nova conta</button>
+      </section>
+
+      <section class="summary-grid" aria-label="Resumo do mês">
+        <article class="summary-card">
+          <div class="summary-icon violet" aria-hidden="true">R$</div>
+          <div><p>Total de contas</p><strong id="totalExpenses">R$ 0,00</strong><small id="expenseCount">0 contas cadastradas</small></div>
+          <span class="card-corner" aria-hidden="true">↗</span>
+        </article>
+        <article class="summary-card">
+          <div class="summary-icon green" aria-hidden="true">✓</div>
+          <div><p>Contas pagas</p><strong id="paidExpenses">R$ 0,00</strong><small id="paidCount">0 pagas</small></div>
+          <span class="card-corner" aria-hidden="true">↗</span>
+        </article>
+        <article class="summary-card">
+          <div class="summary-icon orange" aria-hidden="true">◷</div>
+          <div><p>Em aberto</p><strong id="openExpenses">R$ 0,00</strong><small id="openCount">0 pendentes</small></div>
+          <span class="card-corner" aria-hidden="true">↗</span>
+        </article>
+        <article class="summary-card">
+          <div class="summary-icon blue" aria-hidden="true">🛍</div>
+          <div><p>Compras do mês</p><strong id="totalPurchases">R$ 0,00</strong><small id="purchaseCount">0 compras registradas</small></div>
+          <span class="card-corner" aria-hidden="true">↗</span>
+        </article>
+      </section>
+
+      <section class="panel accounts-panel" id="contas">
+        <div class="panel-heading">
+          <div><p class="eyebrow">ORGANIZAÇÃO</p><h2>Contas do mês</h2><p class="panel-subtitle">Acompanhe vencimentos e pagamentos.</p></div>
+          <button class="button button-secondary" id="addExpenseButton" type="button"><span aria-hidden="true">＋</span> Adicionar conta</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>DESPESA</th><th>VENCIMENTO</th><th>VALOR</th><th>STATUS</th><th><span class="sr-only">Ações</span></th></tr></thead>
+            <tbody id="expenseRows"></tbody>
+          </table>
+          <div class="empty-state" id="expenseEmpty" hidden>
+            <span aria-hidden="true">📋</span><strong>Nenhuma conta neste mês</strong>
+            <p>Adicione uma conta ou comece com sua lista de despesas habituais.</p>
+            <button class="button button-secondary" id="addDefaults" type="button">Adicionar despesas habituais</button>
+          </div>
+        </div>
+        <div class="table-footer"><span id="tableSummary">Mostrando 0 contas</span><button class="text-button" id="exportButton" type="button">Exportar CSV <span aria-hidden="true">↗</span></button></div>
+      </section>
+
+      <section class="lower-grid">
+        <section class="panel purchases-panel" id="compras">
+          <div class="panel-heading compact-heading">
+            <div><p class="eyebrow">GASTOS DO DIA A DIA</p><h2>Compras do mês</h2><p class="panel-subtitle">Mercado, farmácia, lazer e mais.</p></div>
+            <button class="icon-button" id="addPurchaseButton" type="button" aria-label="Adicionar compra">＋</button>
+          </div>
+          <div class="purchase-list" id="purchaseRows"></div>
+          <div class="empty-purchases" id="purchaseEmpty" hidden>
+            <span aria-hidden="true">🛍️</span><p>Suas compras registradas aparecerão aqui.</p>
+            <button class="text-button" id="addFirstPurchase" type="button">+ Registrar primeira compra</button>
+          </div>
+          <div class="purchase-total"><span>Total de compras</span><strong id="purchasePanelTotal">R$ 0,00</strong></div>
+        </section>
+
+        <section class="panel comparison-panel" id="comparativo">
+          <div class="panel-heading compact-heading">
+            <div><p class="eyebrow">ACOMPANHE SUA EVOLUÇÃO</p><h2>Compras por mês</h2><p class="panel-subtitle">Compare o total das compras registradas.</p></div>
+            <span class="chart-badge">6 meses</span>
+          </div>
+          <div class="chart" id="purchaseChart" role="img" aria-label="Gráfico de compras por mês"></div>
+          <p class="chart-caption">Os meses sem compras registradas aparecem com valor zero.</p>
+        </section>
+      </section>
+      <footer class="page-footer">Feito para deixar sua vida financeira mais leve. <span>♥</span></footer>
+    </main>
+  </div>
+
+  <dialog id="expenseDialog" class="modal">
+    <form id="expenseForm" method="dialog">
+      <div class="modal-heading"><div><p class="eyebrow">CONTAS DO MÊS</p><h2 id="expenseDialogTitle">Adicionar conta</h2></div><button class="icon-button close-button" type="button" data-close="expenseDialog" aria-label="Fechar">×</button></div>
+      <input id="expenseId" type="hidden">
+      <label class="field-label" for="expenseName">Nome da despesa</label>
+      <input class="text-input" id="expenseName" type="text" maxlength="60" placeholder="Ex.: Aluguel" required>
+      <div class="form-grid">
+        <div><label class="field-label" for="expenseAmount">Valor (R$)</label><input class="text-input" id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="0,00" required></div>
+        <div><label class="field-label" for="expenseDue">Vencimento</label><input class="text-input" id="expenseDue" type="date" required></div>
+      </div>
+      <label class="field-label" for="expenseStatus">Status</label>
+      <select class="text-input" id="expenseStatus"><option value="pending">Pendente</option><option value="paid">Pago</option></select>
+      <div class="modal-actions"><button class="button button-secondary" type="button" data-close="expenseDialog">Cancelar</button><button class="button button-primary" type="submit">Salvar conta</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="purchaseDialog" class="modal">
+    <form id="purchaseForm" method="dialog">
+      <div class="modal-heading"><div><p class="eyebrow">GASTOS DO DIA A DIA</p><h2 id="purchaseDialogTitle">Registrar compra</h2></div><button class="icon-button close-button" type="button" data-close="purchaseDialog" aria-label="Fechar">×</button></div>
+      <input id="purchaseId" type="hidden">
+      <label class="field-label" for="purchaseName">O que você comprou?</label>
+      <input class="text-input" id="purchaseName" type="text" maxlength="60" placeholder="Ex.: Mercado da semana" required>
+      <div class="form-grid">
+        <div><label class="field-label" for="purchaseAmount">Valor (R$)</label><input class="text-input" id="purchaseAmount" type="number" min="0.01" step="0.01" placeholder="0,00" required></div>
+        <div><label class="field-label" for="purchaseDate">Data</label><input class="text-input" id="purchaseDate" type="date" required></div>
+      </div>
+      <div class="modal-actions"><button class="button button-secondary" type="button" data-close="purchaseDialog">Cancelar</button><button class="button button-primary" type="submit">Salvar compra</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="authDialog" class="modal">
+    <div class="modal-heading">
+      <div><p class="eyebrow">SINCRONIZAÇÃO SEGURA</p><h2 id="authDialogTitle">Conectar à nuvem</h2></div>
+      <button class="icon-button close-button" type="button" data-close="authDialog" aria-label="Fechar">×</button>
+    </div>
+    <p class="auth-description">Entre ou crie sua conta para acessar seus dados no computador e no celular.</p>
+    <div id="authFields">
+      <label class="field-label" for="authEmail">E-mail</label>
+      <input class="text-input" id="authEmail" type="email" autocomplete="email" placeholder="voce@email.com">
+      <label class="field-label" for="authPassword">Senha</label>
+      <input class="text-input" id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Mínimo de 8 caracteres">
+      <div class="modal-actions auth-actions">
+        <button class="button button-secondary" id="signUpButton" type="button">Criar conta</button>
+        <button class="button button-primary" id="signInButton" type="button">Entrar</button>
+      </div>
+    </div>
+    <div id="signedInActions" hidden>
+      <p class="signed-in-message" id="signedInEmail"></p>
+      <button class="button button-secondary" id="signOutButton" type="button">Sair da conta</button>
+    </div>
+    <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

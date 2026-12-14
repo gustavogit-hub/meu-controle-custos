@@ -1,0 +1,22 @@
+# Environment files and credentials
+.env
+.env.*
+!.env.example
+*credentials*.json
+*secrets*.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local tooling
+.netlify/
+node_modules/
+
+# Local financial data and exports
+*.csv
+*.db
+*.sqlite
+*.sqlite3
+*.xls
+*.xlsx
